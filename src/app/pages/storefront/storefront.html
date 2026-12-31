@@ -1,0 +1,106 @@
+<div class="store-wrapper">
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="brand">
+      <h1>Madanapalle Pattu Saree</h1>
+      <span class="tagline">Authentic Handloom Weaves</span>
+    </div>
+    <nav class="nav-links">
+      @if (authService.isAdmin()) {
+        <a routerLink="/admin" class="btn-admin">Admin Dashboard</a>
+      }
+      @if (authService.currentUser(); as user) {
+        <a routerLink="/login" class="nav-user">{{ user.email }}</a>
+      } @else {
+        <a routerLink="/login" class="btn-login">Sign In</a>
+      }
+    </nav>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Timeless Silk &amp; Heritage Weaves</h2>
+      <p>Handpicked Madanapalle Pattu, Kanchipuram, and Banarasi sarees crafted for weddings and celebrations.</p>
+    </div>
+  </section>
+
+  <!-- Filter Bar -->
+  <section class="filters">
+    <div class="filter-group">
+      <label>Weave:</label>
+      <div class="chips">
+        @for (w of weaves; track w) {
+          <button
+            [class.active]="selectedWeave() === w"
+            (click)="selectedWeave.set(w)">
+            {{ w }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label>Occasion:</label>
+      <div class="chips">
+        @for (o of occasions; track o) {
+          <button
+            [class.active]="selectedOccasion() === o"
+            (click)="selectedOccasion.set(o)">
+            {{ o }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Product Grid -->
+  <main class="catalog">
+    @if (loading()) {
+      <p class="status-text">Loading sarees...</p>
+    } @else {
+      <div class="saree-grid">
+        @for (saree of filteredSarees(); track saree.id) {
+          <article class="saree-card">
+            <div class="img-box">
+              <img [src]="saree.imageUrl" [alt]="saree.name" />
+              @if (saree.salePrice > 0 && getDiscount(saree.regularPrice, saree.salePrice) > 0) {
+                <span class="badge-discount">
+                  {{ getDiscount(saree.regularPrice, saree.salePrice) }}% OFF
+                </span>
+              }
+              @if (saree.stock === 0) {
+                <span class="badge-soldout">Sold Out</span>
+              }
+            </div>
+            <div class="card-body">
+              <span class="weave-tag">{{ saree.weave }} • {{ saree.occasion }}</span>
+              <h3>{{ saree.name }}</h3>
+              <p class="color-text">Color: {{ saree.color }}</p>
+
+              <div class="price-row">
+                @if (saree.salePrice > 0) {
+                  <span class="sale-price">₹{{ saree.salePrice }}</span>
+                  @if (saree.regularPrice > saree.salePrice) {
+                    <span class="regular-price">₹{{ saree.regularPrice }}</span>
+                  }
+                } @else {
+                  <span class="price-request">Price on WhatsApp</span>
+                }
+              </div>
+
+              <button
+                class="btn-whatsapp"
+                [disabled]="saree.stock === 0"
+                (click)="enquireOnWhatsApp(saree)">
+                {{ saree.stock === 0 ? 'Out of Stock' : '💬 Price & Details on WhatsApp' }}
+              </button>
+            </div>
+          </article>
+        } @empty {
+          <p class="status-text">No sarees match this filter yet.</p>
+        }
+      </div>
+    }
+  </main>
+</div>

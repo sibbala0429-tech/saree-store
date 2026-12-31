@@ -1,0 +1,107 @@
+<div class="admin-page">
+  <header class="admin-header">
+    <h2>Madanapalle Pattu Saree — Admin Dashboard</h2>
+    <a routerLink="/login" class="nav-link">Account / Logout</a>
+  </header>
+
+  @if (!authService.isAdmin()) {
+    <div class="access-denied">
+      <h3>Admin Access Required</h3>
+      <p>Please sign in with your admin email to manage sarees.</p>
+      <a routerLink="/login" class="btn-primary">Go to Login</a>
+    </div>
+  } @else {
+    <div class="admin-grid">
+      <!-- Add New Saree Form -->
+      <section class="card">
+        <h3>Add New Saree</h3>
+        <form (ngSubmit)="onAddSaree()">
+          <div class="form-group">
+            <label>Saree Title</label>
+            <input type="text" [(ngModel)]="name" name="name" required placeholder="e.g., Pure Kanchipuram Maroon Pattu Saree" />
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Weave / Fabric</label>
+              <select [(ngModel)]="weave" name="weave">
+                <option>Madanapalle Pattu</option>
+                <option>Kanchipuram Silk</option>
+                <option>Banarasi Silk</option>
+                <option>Mysore Crepe Silk</option>
+                <option>Tussar Silk</option>
+                <option>Organza</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Occasion</label>
+              <select [(ngModel)]="occasion" name="occasion">
+                <option>Wedding</option>
+                <option>Festive</option>
+                <option>Party</option>
+                <option>Pooja</option>
+                <option>Casual</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Color</label>
+              <input type="text" [(ngModel)]="color" name="color" required placeholder="e.g., Maroon, Pink" />
+            </div>
+
+            <div class="form-group">
+              <label>Stock Quantity</label>
+              <input type="number" [(ngModel)]="stock" name="stock" min="0" required />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Regular Price (₹)</label>
+              <input type="number" [(ngModel)]="regularPrice" name="regularPrice" min="1" required />
+            </div>
+
+            <div class="form-group">
+              <label>Sale Price (₹)</label>
+              <input type="number" [(ngModel)]="salePrice" name="salePrice" min="1" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Saree Photo</label>
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" required />
+          </div>
+
+          @if (message) {
+            <p class="status-msg">{{ message }}</p>
+          }
+
+          <button type="submit" [disabled]="uploading" class="btn-primary">
+            {{ uploading ? 'Uploading...' : 'Add Saree to Store' }}
+          </button>
+        </form>
+      </section>
+
+      <!-- Existing Sarees List -->
+      <section class="card">
+        <h3>Live Inventory ({{ sarees().length }})</h3>
+        @for (saree of sarees(); track saree.id) {
+          <div class="saree-item">
+            <img [src]="saree.imageUrl" [alt]="saree.name" />
+            <div class="saree-info">
+              <strong>{{ saree.name }}</strong>
+              <p>{{ saree.weave }} • {{ saree.color }} • Stock: {{ saree.stock }}</p>
+              <p class="price">₹{{ saree.salePrice }} <span class="strike">₹{{ saree.regularPrice }}</span></p>
+            </div>
+            <button (click)="onDelete(saree.id)" class="btn-delete">Delete</button>
+          </div>
+        } @empty {
+          <p class="empty-text">No sarees added yet. Upload your first saree on the left!</p>
+        }
+      </section>
+    </div>
+  }
+</div>

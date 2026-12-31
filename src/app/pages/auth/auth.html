@@ -1,0 +1,50 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <h2 class="brand-title">Madanapalle Pattu Saree</h2>
+
+    <!-- If already logged in -->
+    @if (authService.currentUser(); as user) {
+      <div class="logged-in-box">
+        <p>Logged in as: <strong>{{ user.email }}</strong></p>
+        @if (authService.isAdmin()) {
+          <span class="admin-badge">Admin Account</span>
+        }
+        <button (click)="onLogout()" class="btn-secondary">Logout</button>
+      </div>
+    } @else {
+      <!-- Login / Register Form -->
+      <h3>{{ isLoginMode ? 'Sign In' : 'Create Account' }}</h3>
+
+      <form (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" [(ngModel)]="email" name="email" required placeholder="you@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" [(ngModel)]="password" name="password" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+
+        @if (errorMessage) {
+          <p class="error-text">{{ errorMessage }}</p>
+        }
+
+        <button type="submit" [disabled]="loading" class="btn-primary">
+          {{ loading ? 'Please wait...' : (isLoginMode ? 'Login' : 'Register') }}
+        </button>
+      </form>
+
+      <div class="divider"><span>OR</span></div>
+
+      <button type="button" (click)="onGoogleLogin()" class="btn-google">
+        Continue with Google
+      </button>
+
+      <p class="toggle-text">
+        {{ isLoginMode ? "New customer?" : "Already have an account?" }}
+        <a (click)="toggleMode()">{{ isLoginMode ? 'Create an account' : 'Sign in' }}</a>
+      </p>
+    }
+  </div>
+</div>
