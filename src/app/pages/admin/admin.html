@@ -1,6 +1,6 @@
 <div class="admin-page">
   <header class="admin-header">
-    <h2>Madanapalle Pattu Saree — Admin Dashboard Test</h2>
+    <h2>Madanapalle Pattu Saree — Admin Dashboard</h2>
     <a routerLink="/login" class="nav-link">Account / Logout</a>
   </header>
 
@@ -12,13 +12,36 @@
     </div>
   } @else {
     <div class="admin-grid">
-      <!-- Add New Saree Form -->
+      <!-- Add / Edit Saree Form -->
       <section class="card">
-        <h3>Add New Saree</h3>
+        <div class="card-header-row">
+          <h3>{{ editingSareeId ? 'Edit Saree' : 'Add New Saree' }}</h3>
+          @if (editingSareeId) {
+            <button type="button" class="btn-cancel" (click)="cancelEdit()">Cancel Edit</button>
+          }
+        </div>
+
         <form (ngSubmit)="onAddSaree()">
           <div class="form-group">
             <label>Saree Title</label>
             <input type="text" [(ngModel)]="name" name="name" required placeholder="e.g., Pure Kanchipuram Maroon Pattu Saree" />
+          </div>
+
+          <div class="row">
+            <div class="form-group">
+              <label>Design Type / Model</label>
+              <select [(ngModel)]="designType" name="designType">
+                <option value="Type A Design">Type A Design</option>
+                <option value="Type B Design">Type B Design</option>
+                <option value="Type C Design">Type C Design</option>
+                <option value="Type D Design">Type D Design</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Color / Design Note</label>
+              <input type="text" [(ngModel)]="note" name="note" placeholder="Same design available in multiple colors" />
+            </div>
           </div>
 
           <div class="row">
@@ -70,16 +93,39 @@
             </div>
           </div>
 
+          <!-- Sortable Existing Photos (Shown When Editing) -->
+          @if (editingSareeId && existingImages.length > 0) {
+            <div class="form-group">
+              <label>Current Photos (Photo #1 is visible first as Cover)</label>
+              <div class="photo-sort-grid">
+                @for (imgUrl of existingImages; track imgUrl; let i = $index) {
+                  <div class="photo-sort-card" [class.is-cover]="i === 0">
+                    <span class="photo-badge">{{ i === 0 ? '★ Cover (#1)' : '#' + (i + 1) }}</span>
+                    <img [src]="imgUrl" alt="Saree photo" />
+                    <div class="photo-sort-actions">
+                      <button type="button" (click)="moveImage(i, -1)" [disabled]="i === 0" title="Move Left">◀</button>
+                      <button type="button" (click)="moveImage(i, 1)" [disabled]="i === existingImages.length - 1" title="Move Right">▶</button>
+                      @if (i > 0) {
+                        <button type="button" class="btn-cover" (click)="setAsCover(i)" title="Make Cover">★</button>
+                      }
+                      <button type="button" class="btn-remove-img" (click)="removeExistingImage(i)" title="Remove Photo">✕</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
           <div class="form-group">
-            <label>Cover Photo (Main Display Image)</label>
-            <input type="file" accept="image/*" (change)="onCoverFileSelected($event)" required />
+            <label>{{ editingSareeId ? 'Upload New Cover Photo (Optional — places at #1)' : 'Cover Photo (Main Display Image)' }}</label>
+            <input type="file" accept="image/*" (change)="onCoverFileSelected($event)" [required]="!editingSareeId" />
           </div>
 
           <div class="form-group">
-            <label>Additional Photos (Pallu, Border, Close-up — select multiple)</label>
+            <label>Add More Photos (Pallu, Border, Close-up — select multiple)</label>
             <input type="file" accept="image/*" multiple (change)="onAdditionalFilesSelected($event)" />
             @if (additionalFiles.length > 0) {
-              <small>{{ additionalFiles.length }} extra photo(s) selected</small>
+              <small>{{ additionalFiles.length }} new extra photo(s) selected</small>
             }
           </div>
 
@@ -88,7 +134,7 @@
           }
 
           <button type="submit" [disabled]="uploading" class="btn-primary">
-            {{ uploading ? 'Uploading...' : 'Add Saree to Store' }}
+            {{ uploading ? 'Saving...' : (editingSareeId ? 'Update Saree' : 'Add Saree to Store') }}
           </button>
         </form>
       </section>
@@ -100,7 +146,10 @@
           <div class="saree-item">
             <img [src]="saree.imageUrl" [alt]="saree.name" />
             <div class="saree-info">
-              <strong>{{ saree.name }}</strong>
+              <strong>
+                {{ saree.name || 'Untitled Saree' }}
+                <span>({{ saree.designType || 'Type A Design' }})</span>
+              </strong>
               <p>
                 {{ saree.weave }} • {{ saree.color }} • Stock: {{ saree.stock }}
                 @if (saree.additionalImages?.length) {
@@ -109,7 +158,10 @@
               </p>
               <p class="price">₹{{ saree.salePrice }} <span class="strike">₹{{ saree.regularPrice }}</span></p>
             </div>
-            <button (click)="onDelete(saree.id)" class="btn-delete">Delete</button>
+            <div class="item-actions">
+              <button type="button" (click)="onEdit(saree)" class="btn-edit">Edit</button>
+              <button type="button" (click)="onDelete(saree.id)" class="btn-delete">Delete</button>
+            </div>
           </div>
         } @empty {
           <p class="empty-text">No sarees added yet. Upload your first saree on the left!</p>

@@ -4,6 +4,7 @@ import {
   addDoc,
   getDocs,
   deleteDoc,
+  updateDoc,
   doc,
   orderBy,
   query
@@ -14,6 +15,8 @@ import { environment } from '../../environments/environment';
 export interface Saree {
   id?: string;
   name: string;
+  designType?: string;         // e.g., "Type A Design"
+  note?: string;
   weave: string;
   occasion: string;
   color: string;
@@ -61,6 +64,12 @@ export class SareeService {
   async addSaree(saree: Omit<Saree, 'id'>) {
     const sareesRef = collection(this.firebase.db, 'sarees');
     return await addDoc(sareesRef, saree);
+  }
+
+  // Update an existing saree (details + photo order) in Firestore
+  async updateSaree(id: string, data: Partial<Saree>) {
+    const sareeDoc = doc(this.firebase.db, 'sarees', id);
+    return await updateDoc(sareeDoc, data);
   }
 
   // Fetch all sarees from Firestore

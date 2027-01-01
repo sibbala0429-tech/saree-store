@@ -85,56 +85,73 @@
     </div>
   </section>
 
-  <!-- Product Grid -->
+  <!-- Product Catalog (Grouped by Design Type — Horizontal Rows) -->
   <main class="catalog">
     @if (loading()) {
       <p class="status-text">Loading sarees...</p>
     } @else {
-      <div class="saree-grid">
-        @for (saree of filteredSarees(); track saree.id) {
-          <article class="saree-card">
-            <div class="img-box clickable" (click)="openLightbox(saree)">
-              <img [src]="saree.imageUrl" [alt]="saree.name" />
-              @if (saree.salePrice > 0 && getDiscount(saree.regularPrice, saree.salePrice) > 0) {
-                <span class="badge-discount">
-                  {{ getDiscount(saree.regularPrice, saree.salePrice) }}% OFF
-                </span>
-              }
-              @if (saree.stock === 0) {
-                <span class="badge-soldout">Sold Out</span>
-              }
-              @if (saree.additionalImages?.length) {
-                <span class="badge-photos">+{{ saree.additionalImages?.length }} Photos</span>
-              }
-            </div>
-            <div class="card-body">
-              <span class="weave-tag">{{ saree.weave }} • {{ saree.occasion }}</span>
-              <h3>{{ saree.name }}</h3>
-              <p class="color-text">Color: {{ saree.color }}</p>
+      @for (group of groupedSarees(); track group.designType) {
+        <section class="design-section">
+          <div class="design-section-header">
+            <h2>{{ group.designType }}</h2>
+            <span class="design-count">{{ group.items.length }} Saree(s)</span>
+          </div>
 
-              <div class="price-row">
-                @if (saree.salePrice > 0) {
-                  <span class="sale-price">₹{{ saree.salePrice }}</span>
-                  @if (saree.regularPrice > saree.salePrice) {
-                    <span class="regular-price">₹{{ saree.regularPrice }}</span>
+          <div class="saree-row">
+            @for (saree of group.items; track saree.id) {
+              <article class="saree-card">
+                <div class="img-box clickable" (click)="openLightbox(saree)">
+                  <img [src]="saree.imageUrl" [alt]="saree.name" />
+                  @if (saree.salePrice > 0 && getDiscount(saree.regularPrice, saree.salePrice) > 0) {
+                    <span class="badge-discount">
+                      {{ getDiscount(saree.regularPrice, saree.salePrice) }}% OFF
+                    </span>
                   }
-                } @else {
-                  <span class="price-request">Price on WhatsApp</span>
-                }
-              </div>
+                  @if (saree.stock === 0) {
+                    <span class="badge-soldout">Sold Out</span>
+                  }
+                  @if (saree.additionalImages?.length) {
+                    <span class="badge-photos">+{{ saree.additionalImages?.length }} Photos</span>
+                  }
+                </div>
+                <div class="card-body">
+                  <div class="tag-row">
+                    <span class="weave-tag">{{ saree.weave }} • {{ saree.occasion }}</span>
+                    <span class="design-badge">{{ saree.designType || 'Type A Design' }}</span>
+                  </div>
 
-              <button
-                class="btn-whatsapp"
-                [disabled]="saree.stock === 0"
-                (click)="enquireOnWhatsApp(saree)">
-                {{ saree.stock === 0 ? 'Out of Stock' : '💬 Price & Details on WhatsApp' }}
-              </button>
-            </div>
-          </article>
-        } @empty {
-          <p class="status-text">No sarees match this filter yet.</p>
-        }
-      </div>
+                  <h3>{{ saree.name }}</h3>
+                  <p class="color-text">Color: {{ saree.color }}</p>
+
+                  <p class="design-note">
+                    🎨 {{ saree.note || 'Same design available in multiple colors' }}
+                  </p>
+
+                  <div class="price-row">
+                    @if (saree.salePrice > 0) {
+                      <span class="sale-price">₹{{ saree.salePrice }}</span>
+                      @if (saree.regularPrice > saree.salePrice) {
+                        <span class="regular-price">₹{{ saree.regularPrice }}</span>
+                      }
+                    } @else {
+                      <span class="price-request">Price on WhatsApp</span>
+                    }
+                  </div>
+
+                  <button
+                    class="btn-whatsapp"
+                    [disabled]="saree.stock === 0"
+                    (click)="enquireOnWhatsApp(saree)">
+                    {{ saree.stock === 0 ? 'Out of Stock' : '💬 Price & Details on WhatsApp' }}
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      } @empty {
+        <p class="status-text">No sarees match this filter yet.</p>
+      }
     }
   </main>
 
@@ -161,9 +178,15 @@
 
         <div class="lightbox-info">
           <div>
-            <span class="weave-tag">{{ activeSaree.weave }} • {{ activeSaree.occasion }}</span>
+            <div class="tag-row">
+              <span class="weave-tag">{{ activeSaree.weave }} • {{ activeSaree.occasion }}</span>
+              <span class="design-badge">{{ activeSaree.designType || 'Type A Design' }}</span>
+            </div>
             <h3>{{ activeSaree.name }}</h3>
             <p class="color-text">Color: {{ activeSaree.color }}</p>
+            <p class="design-note">
+              🎨 {{ activeSaree.note || 'Same design available in multiple colors' }}
+            </p>
           </div>
           <button
             class="btn-whatsapp lb-wa-btn"
