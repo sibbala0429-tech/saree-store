@@ -50,6 +50,23 @@ export class StorefrontComponent implements OnInit, OnDestroy {
     });
   });
 
+  // Groups sarees by Design Type (Type A in row 1, Type B in row 2, etc.)
+  groupedSarees = computed(() => {
+    const groups = new Map<string, Saree[]>();
+
+    for (const saree of this.filteredSarees()) {
+      const type = (saree.designType || 'Type A Design').trim();
+      if (!groups.has(type)) {
+        groups.set(type, []);
+      }
+      groups.get(type)!.push(saree);
+    }
+
+    return Array.from(groups.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([designType, items]) => ({ designType, items }));
+  });
+
   // Popup Gallery: Cover photo + Additional photos of the clicked saree
   selectedSaree = signal<Saree | null>(null);
   currentPhotoIndex = signal<number>(0);
@@ -135,11 +152,9 @@ export class StorefrontComponent implements OnInit, OnDestroy {
   enquireOnWhatsApp(saree: Saree) {
     const message =
       `Hello Madanapalle Pattu Saree! I would like to know the price and details for this saree:\n\n` +
-      `*Saree:* ${saree.name}\n` +
-      `*Weave:* ${saree.weave}\n` +
-      `*Color:* ${saree.color}\n` +
-      `*Occasion:* ${saree.occasion}\n` +
-      `*Photo:* ${saree.imageUrl}`;
+      `*Saree:* ${saree.name}\n` + `*Design:* ${saree.designType || 'Type A Design'}\n` +
+      `*Weave:* ${saree.weave}\n` + `*Color:* ${saree.color}\n` +
+      `*Occasion:* ${saree.occasion}\n` + `*Photo:* ${saree.imageUrl}`;
 
     const url = `https://wa.me/${environment.whatsappNumber}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank');
