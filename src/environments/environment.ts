@@ -14,5 +14,5 @@ export const environment = {
     uploadPreset: "saree_uploads"
   },
   adminEmail: "sibbala0429@gmail.com",
-  whatsappNumber: "9908414395"
+  whatsappNumber: "+919908414395"
 };

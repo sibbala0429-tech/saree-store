@@ -14,7 +14,8 @@ import { SareeService, Saree } from '../../services/saree.service';
 })
 export class AdminComponent implements OnInit {
   sarees = signal<Saree[]>([]);
-  selectedFile: File | null = null;
+  coverFile: File | null = null;
+  additionalFiles: File[] = [];
   uploading = false;
   message = '';
 
@@ -42,8 +43,12 @@ export class AdminComponent implements OnInit {
     this.sarees.set(list);
   }
 
-  onFileSelected(event: any) {
-    this.selectedFile = event.target.files[0] || null;
+  onCoverFileSelected(event: any) {
+    this.coverFile = event.target.files?.[0] || null;
+  }
+
+  onAdditionalFilesSelected(event: any) {
+    this.additionalFiles = event.target.files ? Array.from(event.target.files) : [];
   }
 
   async onAddSaree() {
@@ -51,16 +56,17 @@ export class AdminComponent implements OnInit {
       this.message = 'Only the Admin account can add sarees.';
       return;
     }
-    if (!this.selectedFile) {
-      this.message = 'Please choose a saree photo first.';
+    if (!this.coverFile) {
+      this.message = 'Please choose a cover photo first.';
       return;
     }
 
     this.uploading = true;
-    this.message = 'Uploading photo to Cloudinary...';
+    this.message = 'Uploading photos to Cloudinary...';
 
     try {
-      const imageUrl = await this.sareeService.uploadImage(this.selectedFile);
+      const imageUrl = await this.sareeService.uploadImage(this.coverFile);
+      const additionalImages = await this.sareeService.uploadMultipleImages(this.additionalFiles);
 
       await this.sareeService.addSaree({
         name: this.name,
@@ -71,6 +77,7 @@ export class AdminComponent implements OnInit {
         salePrice: Number(this.salePrice),
         stock: Number(this.stock),
         imageUrl,
+        additionalImages,
         createdAt: new Date().toISOString()
       });
 
@@ -79,7 +86,8 @@ export class AdminComponent implements OnInit {
       this.regularPrice = 0;
       this.salePrice = 0;
       this.stock = 1;
-      this.selectedFile = null;
+      this.coverFile = null;
+      this.additionalFiles = [];
       await this.loadSarees();
     } catch (err: any) {
       this.message = err.message || 'Failed to save saree.';

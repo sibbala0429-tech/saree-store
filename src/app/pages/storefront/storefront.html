@@ -1,10 +1,16 @@
 <div class="store-wrapper">
-  <!-- Top Navigation -->
+  <!-- Slim Top Announcement Bar -->
+  <div class="top-strip">
+    ✨ Authentic Handloom Madanapalle Pattu • Direct from Weavers • Enquire on WhatsApp ✨
+  </div>
+
+  <!-- Luxury Boutique Navbar -->
   <header class="navbar">
     <div class="brand">
-      <h1>Madanapalle Pattu Saree</h1>
-      <span class="tagline">Authentic Handloom Weaves</span>
+      <h1>MADANAPALLE PATTU</h1>
+      <span class="tagline">AUTHENTIC HANDLOOM WEAVES</span>
     </div>
+
     <nav class="nav-links">
       @if (authService.isAdmin()) {
         <a routerLink="/admin" class="btn-admin">Admin Dashboard</a>
@@ -17,11 +23,36 @@
     </nav>
   </header>
 
-  <!-- Hero Banner -->
-  <section class="hero">
-    <div class="hero-content">
-      <h2>Timeless Silk &amp; Heritage Weaves</h2>
-      <p>Handpicked Madanapalle Pattu, Kanchipuram, and Banarasi sarees crafted for weddings and celebrations.</p>
+  <!-- 3-Image Auto-Scrolling Hero Slider -->
+  <section class="hero-slider">
+    <div
+      class="slides-track"
+      [style.transform]="'translateX(-' + currentSlide() * 100 + '%)'"
+    >
+      @for (slide of bannerImages; track slide.url) {
+        <div class="slide" [style.backgroundImage]="'url(' + slide.url + ')'">
+          <div class="slide-overlay">
+            <h2>{{ slide.title }}</h2>
+            <p>{{ slide.subtitle }}</p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Left / Right Arrows -->
+    <button class="nav-btn prev" (click)="prevSlide()" aria-label="Previous">&#10094;</button>
+    <button class="nav-btn next" (click)="nextSlide()" aria-label="Next">&#10095;</button>
+
+    <!-- Bottom Dots -->
+    <div class="slider-dots">
+      @for (slide of bannerImages; track slide.url; let i = $index) {
+        <button
+          class="dot"
+          [class.active]="i === currentSlide()"
+          (click)="goToSlide(i)"
+          [attr.aria-label]="'Go to slide ' + (i + 1)"
+        ></button>
+      }
     </div>
   </section>
 
@@ -62,7 +93,7 @@
       <div class="saree-grid">
         @for (saree of filteredSarees(); track saree.id) {
           <article class="saree-card">
-            <div class="img-box">
+            <div class="img-box clickable" (click)="openLightbox(saree)">
               <img [src]="saree.imageUrl" [alt]="saree.name" />
               @if (saree.salePrice > 0 && getDiscount(saree.regularPrice, saree.salePrice) > 0) {
                 <span class="badge-discount">
@@ -71,6 +102,9 @@
               }
               @if (saree.stock === 0) {
                 <span class="badge-soldout">Sold Out</span>
+              }
+              @if (saree.additionalImages?.length) {
+                <span class="badge-photos">+{{ saree.additionalImages?.length }} Photos</span>
               }
             </div>
             <div class="card-body">
@@ -103,4 +137,57 @@
       </div>
     }
   </main>
+
+  <!-- Saree Photos Popup (Cover + Additional Photos of Clicked Saree) -->
+  @if (selectedSaree(); as activeSaree) {
+    <div class="lightbox-backdrop" (click)="closeLightbox()">
+      <div class="lightbox-modal" (click)="$event.stopPropagation()">
+        <button class="lightbox-close" (click)="closeLightbox()" aria-label="Close">&times;</button>
+
+        <div class="lightbox-main">
+          @if (activeSareePhotos().length > 1) {
+            <button class="lb-nav prev" (click)="prevLightbox()" aria-label="Previous">&#10094;</button>
+          }
+          <img
+            class="lightbox-img"
+            [src]="activeSareePhotos()[currentPhotoIndex()]"
+            [alt]="activeSaree.name"
+          />
+          @if (activeSareePhotos().length > 1) {
+            <button class="lb-nav next" (click)="nextLightbox()" aria-label="Next">&#10095;</button>
+            <span class="lb-counter">{{ currentPhotoIndex() + 1 }} / {{ activeSareePhotos().length }}</span>
+          }
+        </div>
+
+        <div class="lightbox-info">
+          <div>
+            <span class="weave-tag">{{ activeSaree.weave }} • {{ activeSaree.occasion }}</span>
+            <h3>{{ activeSaree.name }}</h3>
+            <p class="color-text">Color: {{ activeSaree.color }}</p>
+          </div>
+          <button
+            class="btn-whatsapp lb-wa-btn"
+            [disabled]="activeSaree.stock === 0"
+            (click)="enquireOnWhatsApp(activeSaree)">
+            {{ activeSaree.stock === 0 ? 'Out of Stock' : '💬 Price & Details on WhatsApp' }}
+          </button>
+        </div>
+
+        <!-- Thumbnail Strip of This Saree's Cover + Additional Photos -->
+        @if (activeSareePhotos().length > 1) {
+          <div class="lightbox-thumbs">
+            @for (photoUrl of activeSareePhotos(); track photoUrl; let idx = $index) {
+              <img
+                [src]="photoUrl"
+                [alt]="activeSaree.name"
+                class="thumb-img"
+                [class.active]="idx === currentPhotoIndex()"
+                (click)="selectPhoto(idx)"
+              />
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
 </div>

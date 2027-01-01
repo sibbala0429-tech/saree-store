@@ -20,7 +20,8 @@ export interface Saree {
   regularPrice: number;
   salePrice: number;
   stock: number;
-  imageUrl: string;
+  imageUrl: string;            // Cover Image
+  additionalImages?: string[]; // Remaining photos for the same saree
   createdAt: string;
 }
 
@@ -30,7 +31,7 @@ export interface Saree {
 export class SareeService {
   constructor(private firebase: FirebaseService) {}
 
-  // Upload image file to Cloudinary and return the live image URL
+  // Upload a single image file to Cloudinary and return the live image URL
   async uploadImage(file: File): Promise<string> {
     const formData = new FormData();
     formData.append('file', file);
@@ -48,6 +49,12 @@ export class SareeService {
 
     const data = await response.json();
     return data.secure_url;
+  }
+
+  // Upload multiple additional photos to Cloudinary in parallel
+  async uploadMultipleImages(files: File[]): Promise<string[]> {
+    if (!files.length) return [];
+    return await Promise.all(files.map((file) => this.uploadImage(file)));
   }
 
   // Save a new saree to Firestore
